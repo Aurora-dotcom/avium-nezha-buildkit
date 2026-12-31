@@ -1,0 +1,16 @@
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/hw/libaudiocorehal.default.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/hw/libaudiocorehal.qti.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/hw/libaudioeffecthal.qti.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libar-pal.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libarmemlog.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libdev_bt.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libdev_speaker.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_ar.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_compress.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_compress_config.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_pcm.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_pcm_config.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_voice.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libsession_voice_config.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libstream_compress.so
+vendor/xiaomi/sm8850-common/profiles/nezha/proprietary/vendor/lib64/libstream_pcm.so
