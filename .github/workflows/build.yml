@@ -1,0 +1,53 @@
+name: Build AviumUI (nezha)
+
+# 说明：
+# - GitHub 托管 runner（ubuntu-latest）磁盘约 14 GB、单任务上限 6 小时，
+#   不足以同步并编译 Android 17，所以这里使用 self-hosted runner。
+# - 在云主机（x86_64，建议 16 核+/64 GB 内存/600 GB+ 磁盘）上装好
+#   GitHub Actions runner，并打上标签 avium 后即可触发。
+# - 在仓库 Settings -> Variables 里设置 AVIUM_SRC（runner 上的源码目录，
+#   例如 /home/runner/avium）；不设则默认 /opt/avium。
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "m 目标（bacon=完整 OTA，bootimage / otapackage 等也可以）"
+        default: "bacon"
+        required: true
+      fast:
+        description: "快速开发模式（AVIUM_FAST_DEV_BUILD，仅调试）"
+        type: boolean
+        default: false
+
+concurrency:
+  group: avium-nezha
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64, avium]
+    timeout-minutes: 1080
+    env:
+      AVIUM_SRC: ${{ vars.AVIUM_SRC || '/opt/avium' }}
+      JOBS: ${{ vars.AVIUM_JOBS }}
+    steps:
+      - name: Checkout build recipe
+        uses: actions/checkout@v4
+
+      - name: Sync source and install device tree
+        run: bash scripts/init-source.sh
+
+      - name: Build
+        env:
+          FAST: ${{ inputs.fast && '1' || '0' }}
+        run: bash scripts/build.sh "${{ inputs.target }}"
+
+      - name: Upload images and OTA
+        uses: actions/upload-artifact@v4
+        with:
+          name: avium_nezha-${{ github.run_number }}
+          path: |
+            ${{ env.AVIUM_SRC }}/out/target/product/nezha/*.zip
+            ${{ env.AVIUM_SRC }}/out/target/product/nezha/*.img
+          if-no-files-found: warn
+          retention-days: 14
