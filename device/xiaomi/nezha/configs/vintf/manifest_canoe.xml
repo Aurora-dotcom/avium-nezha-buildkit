@@ -1,0 +1,2 @@
+<!-- The ST NFC service supplies its own eSE1 fragment. -->
+<manifest version="9.0" type="device" target-level="202504" />

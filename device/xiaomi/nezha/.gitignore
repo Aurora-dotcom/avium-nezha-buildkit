@@ -1,0 +1,12 @@
+__pycache__/
+*.bak
+*.bak-*
+*.pyc
+*.img
+*.ko
+*.zip
+*.tgz
+*.range
+/debug-adb-local/
+/downloads/
+/proprietary/

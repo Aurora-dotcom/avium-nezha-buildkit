@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AviumUI 17.2 + Xiaomi 17 Ultra (nezha) 的本地 manifest。
+  用法：复制到 <源码根>/.repo/local_manifests/avium-nezha.xml 后 repo sync。
+  revision 固定为 2026-12-31 核对过的提交，避免上游变动导致构建结果漂移。
+-->
+<manifest>
+  <remote name="avium-gh" fetch="https://github.com/" />
+  <remote name="avium-lineage" fetch="https://github.com/LineageOS" />
+
+  <!-- 公共设备树（LineageOS 24.0，yuwenhua653 的 nezha/Myron 共享树） -->
+  <project path="device/xiaomi/sm8850-common"
+           name="yuwenhua653/android_device_xiaomi_sm8850-common"
+           remote="avium-gh"
+           revision="e2df79526506c63fb595bd533108882fa50c0484" />
+
+  <!-- 厂商 blob：公共部分 + nezha 专属 -->
+  <project path="vendor/xiaomi/sm8850-common"
+           name="yuwenhua653/android_vendor_xiaomi_sm8850-common"
+           remote="avium-gh"
+           revision="b454ba6dd49c17c10f760f4f74c2e4b3ee5709fd" />
+  <project path="vendor/xiaomi/nezha"
+           name="yuwenhua653/android_vendor_xiaomi_nezha"
+           remote="avium-gh"
+           revision="9cb54007de2b3e64481316305bc65d222e440ad2" />
+
+  <!-- 内核源码、外部模块与设备树 -->
+  <project path="kernel/xiaomi/sm8850"
+           name="yuwenhua653/android_kernel_xiaomi_sm8850"
+           remote="avium-gh"
+           revision="0d59cfd0874aa7096b3a1a8a8d721562f8cdffbf" />
+  <project path="kernel/xiaomi/sm8850-modules"
+           name="yuwenhua653/android_kernel_xiaomi_sm8850-modules"
+           remote="avium-gh"
+           revision="4cc4ef24dc9fdb0c4baa03c43beaa5c3ab860a82" />
+  <project path="kernel/xiaomi/sm8850-devicetrees"
+           name="yuwenhua653/android_kernel_xiaomi_sm8850-devicetrees"
+           remote="avium-gh"
+           revision="e4d262f5c6bc844bf2ae426bf61e86cef9c30680" />
+
+  <!--
+    AviumUI 17.2 的 manifest 没有 hardware/xiaomi，但 sm8850-common
+    的设备树（XiaomiParts/UDFPS 等）依赖它，因此从 LineageOS 引入。
+  -->
+  <project path="hardware/xiaomi"
+           name="android_hardware_xiaomi"
+           remote="avium-lineage"
+           revision="cfdfe6a6b9f6772a5dc8ecb865859e23c6585ec1" />
+</manifest>

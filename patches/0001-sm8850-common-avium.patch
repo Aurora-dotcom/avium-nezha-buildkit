@@ -1,0 +1,95 @@
+diff --git a/BoardConfigCommon.mk b/BoardConfigCommon.mk
+index 31f198d..8e37855 100644
+--- a/BoardConfigCommon.mk
++++ b/BoardConfigCommon.mk
+@@ -101,7 +101,7 @@ TARGET_KERNEL_CLANG_VERSION := r563880c
+ TARGET_KERNEL_CLANG_PATH := $(abspath .)/prebuilts/clang/host/linux-x86/clang-$(TARGET_KERNEL_CLANG_VERSION)
+ 
+ # Partitions
+--include vendor/lineage/config/BoardConfigReservedSize.mk
++-include vendor/avium/config/BoardConfigReservedSize.mk
+ 
+ BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+ BOARD_DTBOIMG_PARTITION_SIZE := 23068672
+diff --git a/common.mk b/common.mk
+index f90c087..fb1bba5 100644
+--- a/common.mk
++++ b/common.mk
+@@ -252,15 +252,6 @@ PRODUCT_COPY_FILES += \
+     frameworks/native/data/etc/android.hardware.keystore.app_attest_key.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.keystore.app_attest_key.xml \
+     frameworks/native/data/etc/android.software.device_id_attestation.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.device_id_attestation.xml
+ 
+-# Lineage Health
+-$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
+-$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
+-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/xm_power/charger/smart_charge/smart_night)
+-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+-
+-PRODUCT_PACKAGES += \
+-    vendor.lineage.health-service.default
+-
+ # Memtrack
+ PRODUCT_PACKAGES += \
+     vendor.qti.hardware.memtrack-service
+@@ -316,12 +307,6 @@ PRODUCT_COPY_FILES += \
+ 
+ $(call soong_config_set,qtipower,mode_ext_lib,//$(LOCAL_PATH):libpowermode-ext-xiaomi)
+ 
+-# PowerShare
+-PRODUCT_PACKAGES += \
+-    vendor.lineage.powershare-service.default
+-
+-$(call soong_config_set,lineage_powershare,powershare_path,/sys/class/xm_power/charger/wls_rev_charge/reverse_chg_mode)
+-
+ # QSPA
+ PRODUCT_PACKAGES += \
+     qspa_vendor.rc \
+@@ -337,7 +322,7 @@ PRODUCT_PACKAGES += \
+     init.xiaomi.rc \
+     ueventd.qcom.rc
+ 
+-ifeq ($(TARGET_PRODUCT),lineage_nezha)
++ifeq ($(TARGET_PRODUCT),avium_nezha)
+ PRODUCT_PACKAGES += \
+     fstab.nezha \
+     init.nezha.rc \
+diff --git a/misound/Android.bp b/misound/Android.bp
+index d5fad5d..fdb0bd8 100644
+--- a/misound/Android.bp
++++ b/misound/Android.bp
+@@ -22,7 +22,6 @@ android_app {
+     overrides: [],
+     static_libs: [
+         "androidx.preference_preference",
+-        "org.lineageos.settings.resources",
+     ],
+ 
+     required: ["preinstalled-packages-platform-misound.xml"],
+@@ -53,7 +52,6 @@ android_app {
+ 
+     static_libs: [
+         "androidx.preference_preference",
+-        "org.lineageos.settings.resources",
+     ],
+ 
+     required: [
+diff --git a/parts/Android.bp b/parts/Android.bp
+index dc4a841..c02018e 100644
+--- a/parts/Android.bp
++++ b/parts/Android.bp
+@@ -19,7 +19,6 @@ android_app {
+         "androidx.appcompat_appcompat",
+         "androidx.core_core",
+         "androidx.preference_preference",
+-        "org.lineageos.settings.resources",
+         "vendor.xiaomi.hw.touchfeature-V1-java",
+     ],
+ }
+@@ -43,7 +42,6 @@ android_app {
+         "androidx.appcompat_appcompat",
+         "androidx.core_core",
+         "androidx.preference_preference",
+-        "org.lineageos.settings.resources",
+         "vendor.xiaomi.hw.touchfeature-V1-java",
+     ],
+ }

@@ -1,0 +1,63 @@
+--- a/init/first_stage_init.cpp
++++ b/init/first_stage_init.cpp
+@@ -454,6 +454,19 @@
+     int module_count = 0;
+     BootMode boot_mode = GetBootMode(cmdline, bootconfig);
++    // NZREC1: match the Nezha fingerprint passed in the kernel cmdline.
++    // Both recovery and userspace fastboot pass through this branch.
++    const bool nz_recovery = boot_mode == BootMode::RECOVERY_MODE &&
++            (" " + cmdline).find(" swinfo.fingerprint=nezha:") != std::string::npos;
++    if (nz_recovery) {
++        want_parallel_mode = Modprobe::LoadParallelMode::NONE;
++        want_parallel_test = false;
++        const int trace_status = setenv("NEZHA_REC_R1", "1", 1);
++        LOG(WARNING) << "NZREC1 start variant=serial parallel="
++                     << (want_parallel_mode != Modprobe::LoadParallelMode::NONE)
++                     << " env=" << trace_status;
++    }
+     if (!LoadKernelModules(boot_mode, want_console, want_parallel_mode, want_parallel_test,
+                            module_count)) {
++        if (nz_recovery) LOG(ERROR) << "NZREC1 load failed";
+         if (want_console != FirstStageConsoleParam::DISABLED) {
+             LOG(ERROR) << "Failed to load kernel modules, starting console";
+@@ -461,4 +474,8 @@
+             LOG(FATAL) << "Failed to load kernel modules";
+         }
++    }
++    if (nz_recovery) {
++        unsetenv("NEZHA_REC_R1");
++        LOG(WARNING) << "NZREC1 end count=" << module_count;
+     }
+     if (module_count > 0) {
+--- a/libmodprobe/libmodprobe_ext.cpp
++++ b/libmodprobe/libmodprobe_ext.cpp
+@@ -15,4 +15,6 @@
+  */
+ 
++#include <stdlib.h>
++#include <unistd.h>
+ #include <sys/stat.h>
+ #include <sys/syscall.h>
+@@ -30,4 +32,8 @@
+ bool Modprobe::Insmod(const std::string& path_name, const std::string& parameters) {
+     auto canonical_name = CanonicalizeModulePath(path_name);
++    const bool nz_trace = getpid() == 1 && getenv("NEZHA_REC_R1") != nullptr;
++    if (nz_trace) {
++        LOG(WARNING) << "NZREC1 begin tid=" << gettid() << " mod=" << canonical_name;
++    }
+     android::base::Result<void> res = InitModule(path_name, module_options_, parameters);
+ 
+@@ -38,5 +44,13 @@
+         module_loaded_paths_.emplace(path_name);
+         module_loaded_.emplace(canonical_name);
++        if (nz_trace) {
++            LOG(WARNING) << "NZREC1 done tid=" << gettid() << " mod=" << canonical_name
++                         << " errno=0";
++        }
+         return true;
++    }
++    if (nz_trace) {
++        LOG(WARNING) << "NZREC1 done tid=" << gettid() << " mod=" << canonical_name
++                     << " errno=" << res.error().code();
+     }
+     if (res.error().code() == EEXIST) {

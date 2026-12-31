@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+// Host-only reproduction. Test one simulated leaf and force an error when requested.
+#include <bits/stdc++.h>
+#define LOG(level) std::cerr
+struct Modprobe {
+    enum LoadParallelMode { NORMAL, PERFORMANCE, CONSERVATIVE };
+    std::vector<std::string> module_load_{"test_leaf"};
+    std::unordered_set<std::string> module_loaded_,module_loaded_paths_;
+    std::mutex module_loaded_lock_;
+    bool simulate_error = false;
+    static bool IsBlocklisted(const std::string&) { return false; }
+    static bool IsLoadSequential(const std::string&) { return false; }
+    static std::vector<std::string> GetDependencies(const std::string& s) { return {s}; }
+    static std::string CanonicalizeModulePath(const std::string& s) { return s; }
+    bool LoadWithAliases(const std::string& s,bool) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(15));
+        std::lock_guard lock(module_loaded_lock_);
+        if (simulate_error) return false;
+        module_loaded_.insert(s);
+        module_loaded_paths_.insert(s);
+        return true;
+    }
+    bool LoadModulesParallel(int,int,bool);
+    bool LoadListedModules(bool);
+};
+// INSERT_SOURCE
+int main(int argc, char** argv) {
+    if (argc!=4) return 2;
+    Modprobe m;
+    m.simulate_error=std::atoi(argv[3])!=0;
+    bool ok=std::string(argv[2])=="parallel" ?
+        m.LoadModulesParallel(std::atoi(argv[1]),Modprobe::NORMAL,false) :
+        m.LoadListedModules(true);
+    return ok ? 0 : 1;
+}
